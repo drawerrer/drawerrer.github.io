@@ -1,0 +1,362 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Case Study Page Styles (project detail pages)
+   Shared by kagongjido.html, tiktok.html, allo.html
+   ========================================================================== */
+
+.cs-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 24px 120px;
+}
+
+/* Hero */
+.cs-hero {
+    padding-bottom: 40px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--color-hairline);
+}
+
+.cs-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.cs-tag {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--color-canvas-parchment);
+    color: var(--color-ink-muted-80);
+}
+
+.cs-tag-live {
+    background: rgba(0, 102, 204, 0.1);
+    color: var(--color-primary);
+}
+
+.cs-tag-draft {
+    background: rgba(255, 159, 67, 0.14);
+    color: #b0641f;
+}
+
+.cs-title {
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.cs-title-en {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-ink-muted-48);
+}
+
+.cs-lead {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--color-ink-muted-80);
+    max-width: 680px;
+    margin-bottom: 32px;
+}
+
+.cs-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+}
+
+.cs-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cs-meta-label {
+    font-size: 13px;
+    color: var(--color-ink-muted-48);
+    font-weight: 600;
+}
+
+.cs-meta-value {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Sections */
+.cs-section {
+    margin-bottom: 56px;
+}
+
+.cs-section-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 16px;
+}
+
+.cs-section-sub {
+    font-size: 15px;
+    color: var(--color-ink-muted-48);
+    margin-bottom: 24px;
+    margin-top: -8px;
+}
+
+.cs-body {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-ink-muted-80);
+    margin-bottom: 16px;
+    max-width: 720px;
+}
+
+.cs-body code {
+    font-family: 'SF Mono', Menlo, monospace;
+    font-size: 13.5px;
+    background: var(--color-canvas-parchment);
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+}
+
+/* Feature grid */
+.cs-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.cs-feature-card {
+    background: var(--color-surface-pearl);
+    border: 1px solid var(--color-divider-soft);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+}
+
+.cs-feature-icon {
+    font-size: 26px;
+    color: var(--color-primary);
+    margin-bottom: 12px;
+    display: block;
+}
+
+.cs-feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.cs-feature-card p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-ink-muted-48);
+}
+
+/* Problem / technical challenge cards */
+.cs-problem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cs-problem-card {
+    display: flex;
+    gap: 20px;
+    padding: 24px;
+    background: var(--color-canvas-parchment);
+    border-radius: var(--radius-lg);
+}
+
+.cs-problem-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--color-primary);
+    flex-shrink: 0;
+    width: 40px;
+}
+
+.cs-problem-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.cs-problem-card p {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--color-ink-muted-80);
+    margin-bottom: 6px;
+}
+
+.cs-problem-card p:last-child {
+    margin-bottom: 0;
+}
+
+.cs-problem-card code {
+    font-family: 'SF Mono', Menlo, monospace;
+    font-size: 13px;
+    background: var(--color-canvas);
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+}
+
+/* Tech grid */
+.cs-tech-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.cs-tech-card {
+    padding: 20px 24px;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+}
+
+.cs-tech-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 8px;
+}
+
+.cs-tech-card p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--color-ink-muted-80);
+}
+
+.cs-tech-card code {
+    font-family: 'SF Mono', Menlo, monospace;
+    font-size: 13px;
+}
+
+/* Outcome / stats */
+.cs-outcome {
+    background: var(--color-surface-tile-1);
+    color: var(--color-body-on-dark);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+}
+
+.cs-outcome .cs-section-title,
+.cs-outcome .cs-body {
+    color: var(--color-body-on-dark);
+}
+
+.cs-outcome .cs-body {
+    color: var(--color-body-muted);
+}
+
+.cs-stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+}
+
+.cs-stat-value {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-primary-on-dark);
+    margin-bottom: 6px;
+}
+
+.cs-stat-label {
+    font-size: 14px;
+    color: var(--color-body-muted);
+    max-width: 200px;
+    line-height: 1.4;
+}
+
+/* Process steps (linear) */
+.cs-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.cs-step {
+    display: flex;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-divider-soft);
+}
+
+.cs-step:last-child {
+    border-bottom: none;
+}
+
+.cs-step-num {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-ink-muted-48);
+    flex-shrink: 0;
+    width: 32px;
+}
+
+.cs-step h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.cs-step p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--color-ink-muted-48);
+}
+
+/* Note callout (used to flag drafts/concept projects) */
+.cs-callout {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    background: rgba(255, 159, 67, 0.1);
+    border: 1px solid rgba(255, 159, 67, 0.3);
+    border-radius: var(--radius-md);
+    margin-bottom: 32px;
+}
+
+.cs-callout .material-symbols-outlined {
+    color: #b0641f;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.cs-callout p {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--color-ink-muted-80);
+}
+
+/* Footer nav */
+.cs-next {
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+    .cs-title { font-size: 32px; }
+    .cs-feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .cs-tech-grid { grid-template-columns: 1fr; }
+    .cs-outcome { padding: 28px; }
+    .cs-stat-row { gap: 28px; }
+}
+
+@media (max-width: 480px) {
+    .cs-feature-grid { grid-template-columns: 1fr; }
+    .cs-problem-card { flex-direction: column; gap: 8px; }
+    .cs-problem-num { width: auto; }
+}

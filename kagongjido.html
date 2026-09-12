@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>카공지도 (Kagong Jido) | Case Study</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/case-study.css">
+</head>
+<body>
+
+    <header class="global-nav-frosted">
+        <a href="index.html#work-section" class="nav-action-pill" style="background:transparent; color:var(--color-ink); border:1px solid var(--color-hairline);">
+            <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+            포트폴리오로 돌아가기
+        </a>
+        <a href="https://www.toss.im" target="_blank" rel="noopener" class="nav-action-pill">
+            <span class="material-symbols-outlined" style="font-size:18px">open_in_new</span>
+            앱인토스에서 보기
+        </a>
+    </header>
+
+    <main class="cs-page">
+
+        <!-- Hero -->
+        <section class="cs-hero">
+            <div class="cs-tag-row">
+                <span class="cs-tag cs-tag-live">앱인토스 배포 완료</span>
+                <span class="cs-tag">서비스 기획</span>
+                <span class="cs-tag">Map API</span>
+                <span class="cs-tag">React · Supabase</span>
+            </div>
+            <h1 class="cs-title">카공지도<span class="cs-title-en">Kagong Jido</span></h1>
+            <p class="cs-lead">
+                카공족(카페에서 공부·작업하는 사람)을 위해 와이파이·콘센트·조용함 같은 카공 조건으로
+                카페를 찾을 수 있는 지도 서비스. 토스 앱 안에서 별도 설치 없이 실행되는 미니앱으로 만들었습니다.
+            </p>
+            <div class="cs-meta-row">
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">역할</span>
+                    <span class="cs-meta-value">서비스 기획 &amp; 프론트엔드 개발</span>
+                </div>
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">기간</span>
+                    <span class="cs-meta-value">2026.01 – 진행 중</span>
+                </div>
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">플랫폼</span>
+                    <span class="cs-meta-value">앱인토스 (Apps in Toss)</span>
+                </div>
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">스택</span>
+                    <span class="cs-meta-value">React 18, TypeScript, Vite, Supabase, Kakao Maps SDK</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problem -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">문제 정의</h2>
+            <p class="cs-body">
+                카공족에게 "카페를 찾는 것"과 "카공하기 좋은 카페를 찾는 것"은 전혀 다른 일입니다.
+                기존 지도 서비스는 카페 위치와 평점은 보여주지만, 콘센트가 있는지, 좌석이 오래 앉아있기
+                편한 구조인지, 방해받지 않고 집중할 수 있을 만큼 조용한지는 알려주지 않습니다.
+                결국 사용자는 후기를 일일이 검색하거나 직접 방문해서 확인하는 비효율을 감수해야 했습니다.
+            </p>
+            <p class="cs-body">
+                카공지도는 이 정보를 지도 위에서 필터로 바로 확인할 수 있게 만들어, 카페를 고르는 데
+                드는 탐색 비용을 줄이는 것을 목표로 기획했습니다. 앱인토스(Apps in Toss) 플랫폼을 택한
+                이유도 같은 맥락입니다 — 별도 앱 설치 없이 토스 앱 안에서 바로 실행되기 때문에, 실사용
+                검증까지 걸리는 진입 장벽을 최소화할 수 있었습니다.
+            </p>
+        </section>
+
+        <!-- Key Features -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">주요 기능</h2>
+            <div class="cs-feature-grid">
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">map</span>
+                    <h3>지도 탐색</h3>
+                    <p>카카오맵 위에 카페 마커를 표시하고, 현재 위치 기반으로 주변 카페를 탐색합니다. 지도를 이동하면 해당 영역의 카페를 다시 검색합니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">tune</span>
+                    <h3>카공 조건 필터</h3>
+                    <p>와이파이·콘센트·주차·조용함 등을 다중 필터로 조합해 실시간으로 반영하고, 필터 상태를 URL 파라미터에 동기화합니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">storefront</span>
+                    <h3>카페 상세 정보</h3>
+                    <p>영업시간·전화번호 같은 기본 정보와 카공 조건 아이콘, 사진 리뷰 갤러리, 즐겨찾기와 오류 제보 기능을 제공합니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">bookmark</span>
+                    <h3>모음집</h3>
+                    <p>카페를 주제별로 묶어 저장하는 컬렉션 기능으로, 공개·비공개 설정과 모음집 상세 조회를 지원합니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">menu_book</span>
+                    <h3>카공 가이드북</h3>
+                    <p>카공 에티켓, 추천 카페 유형, 꿀팁 콘텐츠를 카드 형태로 제공해 서비스에 대한 신뢰와 체류 시간을 높입니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">photo_camera</span>
+                    <h3>사진 리뷰</h3>
+                    <p>Supabase Storage 기반으로 카페별 사진 리뷰를 업로드하고, 카페 상세 화면에서 피드 형태로 확인할 수 있습니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Challenges -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">기술적으로 해결한 문제</h2>
+            <p class="cs-section-sub">앱인토스 WebView 환경과 실사용 트래픽에서 마주친 문제들을 어떻게 풀었는지 정리했습니다.</p>
+
+            <div class="cs-problem-list">
+                <div class="cs-problem-card">
+                    <div class="cs-problem-num">01</div>
+                    <div>
+                        <h3>재진입 시 닉네임을 다시 물어보는 문제</h3>
+                        <p><strong>문제</strong> — 앱을 다시 열면 이미 설정한 닉네임 입력창이 또 표시됨.</p>
+                        <p><strong>원인</strong> — Supabase Anonymous Auth 세션이 만료되면 새 <code>auth.uid()</code>가 발급되어 기존 <code>users</code> 레코드와 불일치, RLS SELECT가 실패하며 신규 유저로 처리됨.</p>
+                        <p><strong>해결</strong> — <code>localStorage</code>에 <code>tossId → { userId, nickname }</code> 캐시를 두고, 앱 진입 시 DB 조회 전에 캐시를 먼저 확인해 히트하면 즉시 인증 상태를 복원.</p>
+                    </div>
+                </div>
+                <div class="cs-problem-card">
+                    <div class="cs-problem-num">02</div>
+                    <div>
+                        <h3>엣지 스와이프 시 뒤로가기 핸들러 중복 발화</h3>
+                        <p><strong>문제</strong> — 오버레이가 여러 겹 쌓인 상태에서 뒤로가기 제스처를 하면 모든 페이지의 핸들러가 동시에 실행됨.</p>
+                        <p><strong>원인</strong> — 앱인토스의 <code>backEvent</code> 리스너는 마운트된 모든 컴포넌트에서 동시에 발화하는 전역 이벤트.</p>
+                        <p><strong>해결</strong> — <code>hasOverlay</code> 플래그를 하위 페이지에 전달해, 상위 오버레이가 떠 있을 때는 <code>useBackEvent(handler, false)</code>로 하위 핸들러를 비활성화.</p>
+                    </div>
+                </div>
+                <div class="cs-problem-card">
+                    <div class="cs-problem-num">03</div>
+                    <div>
+                        <h3>지도 마커 대량 렌더링 성능</h3>
+                        <p><strong>문제</strong> — 카페 마커 수백 개를 동시에 그리면 지도 조작이 버벅임.</p>
+                        <p><strong>해결</strong> — 현재 지도 영역(bounds) 내 카페만 필터링해 마커를 생성하고, 지도 이동이 끝나는 <code>idle</code> 이벤트 이후에만 마커를 갱신.</p>
+                    </div>
+                </div>
+                <div class="cs-problem-card">
+                    <div class="cs-problem-num">04</div>
+                    <div>
+                        <h3>토스 로그인 토큰을 클라이언트에 노출하지 않기</h3>
+                        <p><strong>문제</strong> — Toss OAuth AccessToken을 클라이언트에서 그대로 다루면 보안 취약점이 됨.</p>
+                        <p><strong>해결</strong> — 앱에서는 <code>appLogin()</code>으로 인가 코드만 받고, Supabase Edge Function이 토큰을 교환해 자체 JWT를 발급 — 클라이언트는 자체 JWT만 저장.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data & Infra -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">데이터 &amp; 인프라</h2>
+            <div class="cs-tech-grid">
+                <div class="cs-tech-card">
+                    <h4>프론트엔드</h4>
+                    <p>React 18 · TypeScript · Vite · @apps-in-toss/web-framework (Granite) · Kakao Maps SDK</p>
+                </div>
+                <div class="cs-tech-card">
+                    <h4>백엔드 / 인프라</h4>
+                    <p>Supabase PostgreSQL · Supabase Auth (Anonymous + Toss OAuth) · Storage · Edge Functions</p>
+                </div>
+                <div class="cs-tech-card">
+                    <h4>주요 테이블</h4>
+                    <p><code>cafes</code> · <code>users</code> · <code>reviews</code> · <code>favorites</code> · <code>collections</code> · <code>reports</code></p>
+                </div>
+                <div class="cs-tech-card">
+                    <h4>권한 (RLS)</h4>
+                    <p>공개 데이터는 전체 SELECT 허용, 리뷰·즐겨찾기·모음집은 본인 데이터만 쓰기 가능하도록 Row Level Security로 제한.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Outcome -->
+        <section class="cs-section cs-outcome">
+            <h2 class="cs-section-title">결과</h2>
+            <div class="cs-stat-row">
+                <div class="cs-stat">
+                    <div class="cs-stat-value">28041</div>
+                    <div class="cs-stat-label">앱인토스 앱 ID로 정식 배포</div>
+                </div>
+                <div class="cs-stat">
+                    <div class="cs-stat-value">30만+</div>
+                    <div class="cs-stat-label">앱인토스 이용자에게 노출</div>
+                </div>
+                <div class="cs-stat">
+                    <div class="cs-stat-value">0</div>
+                    <div class="cs-stat-label">별도 설치 없이 토스 앱에서 바로 실행</div>
+                </div>
+            </div>
+            <p class="cs-body" style="margin-top:24px;">
+                <code>.ait</code> 빌드를 앱인토스 콘솔에 업로드하고 심사를 통과하면 별도 앱 업데이트 없이
+                바로 라이브 사용자에게 반영되는 배포 구조라, 필터·가이드북 같은 기능을 짧은 주기로
+                계속 개선해나가고 있습니다.
+            </p>
+        </section>
+
+        <!-- Footer nav -->
+        <section class="cs-next">
+            <a href="index.html#work-section" class="btn-secondary-pill">
+                <span class="material-symbols-outlined" style="font-size:16px">arrow_back</span>
+                다른 프로젝트 보기
+            </a>
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -12,28 +12,28 @@ const projectsData = [
         title: "알로 (Allo) MVP",
         tags: ["앱 기획", "MVP", "Healthcare"],
         desc: "개개인의 건강 상태에 맞춘 영양제 추천 및 꾸준한 섭취를 돕기 위한 알림 서비스를 제공하는 헬스케어 MVP 기획입니다.",
-        content: `<h3>알로 (Allo) 영양제 섭취 관리 MVP</h3><p>바쁜 현대인들이 자신의 건강 상태에 맞춰 영양제를 올바르게 섭취할 수 있도록 돕는 헬스케어 서비스 기획 및 프론트엔드 프로토타입입니다.</p><br><h4>주요 기능</h4><ul><li>개인별 맞춤 영양성분 조합 추천 및 알림</li><li>데일리 섭취 달성률 트래킹 및 습관 형성 챌린지 UX</li></ul>`
+        link: "allo.html"
     },
     {
         id: "tiktok",
         title: "틱톡 (TikTok) 리디자인",
         tags: ["UI/UX", "리디자인", "Micro-interaction"],
         desc: "사용자 경험(UX) 개선에 초점을 맞춰 틱톡의 핵심 기능과 인터페이스를 직관적이고 매력적으로 재설계한 프로젝트입니다.",
-        content: `<h3>틱톡 UX/UI 리디자인 프로젝트</h3><p>기존 틱톡 인터페이스의 정보 과부하를 정돈하고, 숏폼 콘텐츠 시청 몰입도를 극대화할 수 있는 인터랙티브 레이아웃을 제안했습니다.</p>`
+        link: "tiktok.html"
     },
     {
         id: "kagong",
         title: "카공지도 (Kagong Jido)",
-        tags: ["신규 프로젝트 🚧", "서비스 기획", "Map API"],
+        tags: ["앱인토스 배포", "서비스 기획", "Map API"],
         desc: "카공족(카페에서 공부/일하는 사람)을 위해 콘센트, 조용함, 좌석 타입을 직관적으로 검색할 수 있는 맞춤 지도 서비스입니다.",
-        content: `<h3>카공지도 (Kagong Jido) — 준비 중 🚧</h3><p>공부하기 좋은 카페를 찾는 대학생 및 프리랜서를 위한 카공 맞춤형 지도 플랫폼입니다. 사용자 제보 기반 데이터와 필터링 시스템을 연동 중입니다.</p>`
+        link: "kagongjido.html"
     },
     {
         id: "waterring",
         title: "물 링 던지기 (Water Ring Toss)",
         tags: ["인터랙티브 웹", "JavaScript", "Physics"],
         desc: "어릴 적 추억의 장난감 '물 속 링 던지기'를 브라우저 상에서 물리 엔진을 활용해 실감나게 구현한 미니 게임입니다.",
-        content: `<h3>물 링 던지기 (Water Ring Toss)</h3><p>웹 브라우저 상에서 수중 물리학 효과를 직접 코딩하여 레트로 감성을 선사하는 미니게임입니다.</p><br><a href="ringinwater.html" class="btn-primary-pill">🎮 직접 플레이해보기</a>`
+        link: "ringinwater.html"
     }
 ];
 
@@ -183,12 +183,15 @@ function renderProjectsCarousel() {
     track.addEventListener('mouseup', () => { isDown = false; track.style.cursor = 'grab'; });
     track.addEventListener('mousemove', e => { if (!isDown) return; e.preventDefault(); const x = e.pageX - track.offsetLeft; track.scrollLeft = scrollLeft - (x - startX) * 1.5; });
 
-    // 클릭으로 모달 열기
+    // 클릭 시 프로젝트 상세 페이지로 이동 (드래그와 구분: 이동 거리가 짧을 때만 이동)
     track.querySelectorAll('.project-card-vertical').forEach(card => {
-        card.addEventListener('click', () => {
+        let downX = 0;
+        card.addEventListener('mousedown', e => { downX = e.pageX; });
+        card.addEventListener('click', e => {
+            if (Math.abs(e.pageX - downX) > 6) return; // 드래그 스크롤 후 클릭은 무시
             const id = card.getAttribute('data-project-id');
             const project = projectsData.find(p => p.id === id);
-            if (project) openModal(project.title, project.content);
+            if (project && project.link) window.location.href = project.link;
         });
     });
 }

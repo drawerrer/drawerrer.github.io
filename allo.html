@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>알로 (Allo) | Case Study</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/case-study.css">
+</head>
+<body>
+
+    <header class="global-nav-frosted">
+        <a href="index.html#work-section" class="nav-action-pill" style="background:transparent; color:var(--color-ink); border:1px solid var(--color-hairline);">
+            <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+            포트폴리오로 돌아가기
+        </a>
+    </header>
+
+    <main class="cs-page">
+
+        <!-- Hero -->
+        <section class="cs-hero">
+            <div class="cs-tag-row">
+                <span class="cs-tag cs-tag-draft">기획 &amp; MVP</span>
+                <span class="cs-tag">앱 기획</span>
+                <span class="cs-tag">Healthcare</span>
+            </div>
+            <h1 class="cs-title">알로<span class="cs-title-en">Allo</span></h1>
+            <p class="cs-lead">
+                개개인의 건강 상태에 맞춘 영양제 조합을 추천하고, 꾸준한 섭취를 돕는 알림 서비스.
+                "챙겨 먹어야 하는데 매번 까먹는" 문제를 습관 형성 관점에서 풀어본 헬스케어 MVP 기획입니다.
+            </p>
+            <div class="cs-meta-row">
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">역할</span>
+                    <span class="cs-meta-value">기획 &amp; MVP 프론트엔드</span>
+                </div>
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">기간</span>
+                    <span class="cs-meta-value">2025.10 – 2025.12</span>
+                </div>
+                <div class="cs-meta-item">
+                    <span class="cs-meta-label">카테고리</span>
+                    <span class="cs-meta-value">Healthcare MVP</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="cs-callout">
+            <span class="material-symbols-outlined">edit_note</span>
+            <p>이 페이지는 기획 의도와 구조를 정리한 초안입니다. 실제 리서치 데이터, 화면 목업, 사용성 테스트 결과가 준비되면 채워 넣을 예정입니다.</p>
+        </div>
+
+        <!-- Problem -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">문제 정의</h2>
+            <p class="cs-body">
+                영양제를 챙겨 먹는 사람들이 겪는 어려움은 대부분 "무엇을 먹어야 할지 모른다"가 아니라
+                "알고 있는데도 꾸준히 못 챙긴다"는 것입니다. 아침엔 시간이 없고, 저녁엔 깜빡하고,
+                며칠 빠지면 그냥 흐지부지되는 패턴이 반복됩니다.
+            </p>
+            <p class="cs-body">
+                알로는 이 문제를 추천 알고리즘이 아니라 습관 형성 UX로 접근합니다. 내 건강 상태에
+                맞는 조합을 한 번 정해주고 나면, 그 이후의 핵심은 "매일 잊지 않고 챙기게 만드는 것"이라고
+                기획 방향을 잡았습니다.
+            </p>
+        </section>
+
+        <!-- Process -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">기획 프로세스</h2>
+            <div class="cs-step-list">
+                <div class="cs-step">
+                    <div class="cs-step-num">01</div>
+                    <div>
+                        <h3>문제 리서치</h3>
+                        <p>영양제를 구매했지만 꾸준히 섭취하지 못하는 사용자들의 공통 패턴(구매 직후 의욕 → 1~2주 내 이탈)을 조사하고, 기존 헬스케어 앱들의 알림·트래킹 방식을 비교 분석했습니다.</p>
+                    </div>
+                </div>
+                <div class="cs-step">
+                    <div class="cs-step-num">02</div>
+                    <div>
+                        <h3>핵심 플로우 정의</h3>
+                        <p>"추천 받기 → 알림으로 챙기기 → 달성률 확인하기"의 3단 루프를 서비스의 기본 골격으로 설계, 매일 반복되는 상호작용에 집중했습니다.</p>
+                    </div>
+                </div>
+                <div class="cs-step">
+                    <div class="cs-step-num">03</div>
+                    <div>
+                        <h3>MVP 화면 설계 &amp; 프로토타입</h3>
+                        <p>추천 결과 화면, 알림 설정, 데일리 체크인 화면을 중심으로 최소 기능 범위를 잡고 프론트엔드 프로토타입을 구현했습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">주요 기능</h2>
+            <div class="cs-feature-grid">
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">medication</span>
+                    <h3>맞춤 조합 추천</h3>
+                    <p>개인별 건강 상태와 목표를 입력받아 필요한 영양성분 조합을 추천합니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">notifications_active</span>
+                    <h3>섭취 알림</h3>
+                    <p>정해진 시간에 놓치지 않도록 알려주는 알림 UX로 습관 형성을 돕습니다.</p>
+                </div>
+                <div class="cs-feature-card">
+                    <span class="material-symbols-outlined cs-feature-icon">insights</span>
+                    <h3>달성률 트래킹</h3>
+                    <p>하루·주간 섭취 달성률을 시각화해 꾸준함을 스스로 확인할 수 있게 합니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Next steps -->
+        <section class="cs-section">
+            <h2 class="cs-section-title">다음 단계</h2>
+            <p class="cs-body">
+                실제 사용자 인터뷰를 통해 추천 로직에 필요한 최소 입력값을 검증하고, 알림 시간대·문구별
+                반응률을 비교하는 A/B 테스트를 설계하는 것이 다음 우선순위입니다.
+            </p>
+        </section>
+
+        <!-- Footer nav -->
+        <section class="cs-next">
+            <a href="index.html#work-section" class="btn-secondary-pill">
+                <span class="material-symbols-outlined" style="font-size:16px">arrow_back</span>
+                다른 프로젝트 보기
+            </a>
+        </section>
+
+    </main>
+
+</body>
+</html>
