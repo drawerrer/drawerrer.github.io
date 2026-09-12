@@ -8,11 +8,11 @@ import { writingsData, photographyData } from './data.js';
 // ============================================================
 const projectsData = [
     {
-        id: "allo",
-        title: "알로 (Allo) MVP",
-        tags: ["앱 기획", "MVP", "Healthcare"],
-        desc: "개개인의 건강 상태에 맞춘 영양제 추천 및 꾸준한 섭취를 돕기 위한 알림 서비스를 제공하는 헬스케어 MVP 기획입니다.",
-        link: "allo.html"
+        id: "kagong",
+        title: "카공지도 (Kagong Jido)",
+        tags: ["앱인토스 배포", "서비스 기획", "Map API"],
+        desc: "카공족(카페에서 공부/일하는 사람)을 위해 콘센트, 조용함, 좌석 타입을 직관적으로 검색할 수 있는 맞춤 지도 서비스입니다.",
+        link: "kagongzido.html"
     },
     {
         id: "tiktok",
@@ -22,11 +22,11 @@ const projectsData = [
         link: "tiktok.html"
     },
     {
-        id: "kagong",
-        title: "카공지도 (Kagong Jido)",
-        tags: ["앱인토스 배포", "서비스 기획", "Map API"],
-        desc: "카공족(카페에서 공부/일하는 사람)을 위해 콘센트, 조용함, 좌석 타입을 직관적으로 검색할 수 있는 맞춤 지도 서비스입니다.",
-        link: "kagongjido.html"
+        id: "allo",
+        title: "알로 (Allo) MVP",
+        tags: ["앱 기획", "MVP", "Healthcare"],
+        desc: "개개인의 건강 상태에 맞춘 영양제 추천 및 꾸준한 섭취를 돕기 위한 알림 서비스를 제공하는 헬스케어 MVP 기획입니다.",
+        link: "allo.html"
     },
     {
         id: "waterring",
