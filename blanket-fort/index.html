@@ -18,7 +18,7 @@
 <meta name="description" content="담요 요새 — 모두가 잠든 밤, 거실 가구 사이의 담요 요새를 아이 눈높이에서 걷는 웹 3D 공간">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>담요 요새</title>
-<meta name="claude:search" content="담요 요새 테마 3D 메타버스 공간의 회색 박스(화이트박스) 테스트 페이지. 밤의 거실을 4배로 키운 공간에서 아바타를 WASD와 마우스로 움직이며 요새 6개의 크기, 실내 높이, 동선을 확인한다. 회색 가구와 반투명 시트, 따뜻한 조명, 미니맵과 머리 위 여유 높이 표시가 있다. 레벨 블록아웃, 그레이박스 프로토타입이라고도 부른다.">
+<meta name="claude:search" content="담요 요새 테마 3D 메타버스 공간의 회색 박스(화이트박스) 테스트 페이지. 밤의 거실을 4배로 키운 공간에서 아바타를 키보드로 움직이며 요새 6개의 크기, 실내 높이, 동선을 확인한다. 회색 가구와 반투명 시트, 따뜻한 조명, 미니맵과 머리 위 여유 높이 표시가 있다. 레벨 블록아웃, 그레이박스 프로토타입이라고도 부른다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,14 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #zone{font-size:26px;font-weight:400;color:var(--warm);margin:2px 0 8px;line-height:1.2}
 #map{top:14px;right:14px;padding:8px}
 #map canvas{display:block;width:240px;height:180px;border-radius:6px}
-#hint{left:50%;bottom:74px;transform:translateX(-50%);display:none;font-weight:400;font-size:18px;color:var(--warm);padding:8px 16px}
+#acts{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:10px;z-index:3;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 28px)}
+#acts button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 20px 6px 8px;border-radius:999px;border:1px solid rgba(255,211,163,.34);background:rgba(36,26,24,.88);backdrop-filter:blur(6px);color:#fff1de;font:400 19px/1 "Seoyun","Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.35);animation:actIn .22s ease-out both}
+#acts button:hover{background:rgba(62,42,36,.92);border-color:rgba(255,211,163,.6)}
+#acts button:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+#acts button.on{background:var(--rose);color:#2a1a1c;border-color:transparent}
+#acts kbd{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,211,163,.18);color:var(--warm);font:600 14px/1 system-ui}
+#acts button.on kbd{background:rgba(42,26,28,.16);color:#2a1a1c}
+@keyframes actIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #help{left:14px;bottom:14px;font-size:12.5px;color:var(--quiet);max-width:calc(100% - 28px)}
 #help kbd{display:inline-block;min-width:20px;padding:0 5px;margin:0 2px;border-radius:4px;background:rgba(255,226,190,.14);color:var(--ink);font:600 12px/18px system-ui;text-align:center}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:auto;
@@ -61,8 +68,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #start button:disabled{background:#4a4248;color:#a59ca1;cursor:progress}
 #start button:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
 @media(max-width:520px){#start .keys{grid-template-columns:repeat(2,1fr)}#start h2{font-size:42px}}
-#note{margin-top:12px;font-size:12.5px;color:var(--quiet)}
-@media(max-width:700px){#map{display:none}#hud{width:220px}}
+@media(max-width:700px){#map{display:none}#hud{width:220px}#acts{bottom:128px}}
 </style>
 </head>
 <body>
@@ -75,7 +81,6 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="row"><span>발 높이</span><b id="foot">0.0m</b></div>
   <div class="row"><span>머리 위 공간</span><b id="head">-</b></div>
   <div class="row"><span>아바타 키</span><b id="tall">1.7m</b></div>
-  <div class="row"><span>시점</span><b id="view">3인칭</b></div>
   <div class="row"><span>Tripo 에셋</span><b id="assets">불러오는 중</b></div>
   <div class="row"><span>소리 (M)</span><b id="sound">켜짐</b></div>
   <div class="row"><span>함께 있는 사람</span><b id="together">혼자</b></div>
@@ -84,9 +89,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 <div id="map" class="panel"><canvas id="mini" width="480" height="360"></canvas></div>
 
-<div id="hint" class="panel">E: 앉기</div>
+<div id="acts" role="toolbar" aria-label="근처에서 할 수 있는 행동"></div>
 <div id="help" class="panel">
-  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 · 마우스 시점 · <kbd>Shift</kbd> 달리기 · <kbd>Space</kbd> 점프 · <kbd>C</kbd> 숙이기 · <kbd>E</kbd> 앉기 · <kbd>Q</kbd> 손 흔들기 · <kbd>V</kbd> 1/3인칭 · <kbd>M</kbd> 소리 · <kbd>G</kbd> 화질 · <kbd>1</kbd>~<kbd>7</kbd> 방으로 이동 · <kbd>0</kbd> 입장 지점 · <kbd>Esc</kbd> 마우스 풀기
+  <kbd>W</kbd><kbd>S</kbd> 앞뒤 · <kbd>A</kbd><kbd>D</kbd> 방향 돌기 · <kbd>Shift</kbd> 달리기 · <kbd>Space</kbd> 점프 · <kbd>C</kbd> 숙이기 · <kbd>E</kbd><kbd>F</kbd><kbd>R</kbd> 근처 행동 · <kbd>Q</kbd> 손 흔들기 · <kbd>M</kbd> 소리 · <kbd>G</kbd> 화질 · <kbd>1</kbd>~<kbd>7</kbd> 방으로 이동 · <kbd>0</kbd> 입장 지점
 </div>
 
 <div id="start">
@@ -102,12 +107,11 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     <h2>담요 요새</h2>
     <p>모두가 잠든 밤, 거실 가구 사이로 이어진 담요 요새를 아이 눈높이에서 걸어 보세요. 소파 밑 라운지, 독서 구석, 9m 담요 탑, 영화가 나오는 텐트까지 여섯 공간이 한 바퀴로 이어져 있어요.</p>
     <ul class="keys">
-      <li><kbd>WASD</kbd>이동</li><li><kbd>Shift</kbd>달리기</li><li><kbd>Space</kbd>점프</li>
-      <li><kbd>E</kbd>앉기</li><li><kbd>Q</kbd>손 흔들기</li><li><kbd>M</kbd>소리</li>
+      <li><kbd>W S</kbd>앞뒤로</li><li><kbd>A D</kbd>방향 돌기</li><li><kbd>Space</kbd>점프</li>
+      <li><kbd>E</kbd>근처 행동</li><li><kbd>Q</kbd>손 흔들기</li><li><kbd>M</kbd>소리</li>
     </ul>
     <div class="load"><span id="loadTxt">요새 짓는 중…</span><div class="bar"><i id="loadBar"></i></div></div>
     <button id="go" type="button" disabled>요새 짓는 중…</button>
-    <div id="note">마우스 고정이 막힌 환경에서는 화면을 드래그해서 시점을 돌릴 수 있어요.</div>
   </div>
 </div>
 
@@ -290,10 +294,10 @@ function poly(pts,mat=curSheet){
 }
 const bulbGeo = new THREE.SphereGeometry(.13,10,8);
 function bulb(x,y,z){ const b = new THREE.Mesh(bulbGeo,mBulb); b.position.set(x,y,z); world.add(b); }
-function warm(x,y,z,i=28,d=13){ const l = new THREE.PointLight(0xffb36b,i*K*K*.72,d*K,2); l.position.set(x,y,z); world.add(l); }
+function warm(x,y,z,i=28,d=13){ const l = new THREE.PointLight(0xffb36b,i*K*K*.72,d*K,2); l.position.set(x,y,z); world.add(l); return l; }
 const pinGeo = new THREE.BoxGeometry(.1,.32,.12);
 function pin(x,y,z){ const p = new THREE.Mesh(pinGeo,mProp); p.position.set(x,y,z); world.add(p); }
-const cushions=[];
+const cushions=[]; let nookLight=null;
 // duvets cover most floors; everything else that sits on the floor is lifted onto their surface so nothing sinks through or z-fights
 const DUVETS=[[9,29.6,10.6,7.6,.04,0],[9,7,9,7.2,0,1],[23,6.4,10.6,4.6,0,3],[39,7.8,10.4,5.4,-.05,2],[39.5,29.5,8.6,8.6,.5,0],[23,29.5,14,6.4,0,1],[7.6,18,7.4,12.4,.02,3],[41,17.5,6.6,11.6,-.03,0]];
 function bedLift(x,z){ let h=0; for(const [cx,cz,w,d,r] of DUVETS){ const dx=x-cx, dz=z-cz, c=Math.cos(r), s=Math.sin(r), lx=dx*c-dz*s, lz=dx*s+dz*c;
@@ -380,7 +384,7 @@ const bear = new THREE.Group();
 const bb = new THREE.Mesh(new THREE.SphereGeometry(.9,20,14), mSoft); bb.position.y=.9;
 const bh = new THREE.Mesh(new THREE.SphereGeometry(.55,20,14), mSoft); bh.position.y=2.1;
 bear.add(bb,bh); bear.position.set(BEAR.x,0,BEAR.z); world.add(bear); solids.push(bb,bh); col(8.1,9.9,0,2.6,28.6,30.4);
-const lanternBox=cyl(12,31.5,.32,1.15,0,mProp); bulb(12,.7,31.5); warm(6.2,1.7,32.2,30,13);      // lobby key light = the little table lamp (ref 1)
+const lanternBox=cyl(12,31.5,.32,1.15,0,mProp); bulb(12,.7,31.5); const nestLight=warm(6.2,1.7,32.2,30,13);      // lobby key light = the little table lamp (ref 1)
 cushion(5,31.5,1.8,.45,1.5); cushion(5.2,27.6,1.6,.45,1.4);
 label('NEST 둥지','입구 · 곰 안내',9,5.6,29.5);
 
@@ -437,7 +441,7 @@ skirt('w',2,11,33,3.3,.6,[[3.5,8.5]]); skirt('e',2,11,45,3.3,1); skirt('s',33,45
 cushion(38,8,1.8,.45,1.4); cushion(40.2,7.6,1.4,.45,1.2); cushion(35,6.5,1.6,.45,1.3);
 box(41.2,42.5,0,.12,7.6,8.1,mProp,false);
 for(let i=0;i<4;i++) bulb(40.55,1.75,2.4+i*.9);
-warm(39,2.0,7.4,15,10);     // nook: lower and softer so the low ceiling does not burn out
+nookLight=warm(39,2.0,7.4,15,10);     // nook: lower and softer so the low ceiling does not burn out
 label('NOOK 독서 구석','1인 소파와 책',39,5,6.5);
 
 // ---------- east corridor (window side) + courtyard door ----------
@@ -505,7 +509,7 @@ const fabric=[0xc9a9a6,0xa9b7c9,0xd2c6a5,0xb3c4ae,0xc7b3cf,0xd9c2b0,0xb9a99a]; l
 const FABS=[['check','#c9a9a6','#b48d89','#8f6a66'],['stripe','#a9b7c9','#8d9fb6','#6d7f99'],['plaid','#d2c6a5','#b9a77d','#8a7650'],['dots','#b3c4ae','#94a98e','#76896f'],
             ['knit','#c7b3cf','#a991b5','#86709a'],['zigzag','#d9c2b0','#bf9e86','#94755f'],['plaid','#b9a99a','#9d8b7a','#6f5f51']].map(f=>soft(FAB({map:patternTex(...f,1.4,1.4),side:THREE.DoubleSide}),.3));
 const fab=()=>FABS[fk++%FABS.length];
-const fabricRects=[];   // floor bedding footprints (base units): footsteps over these sound padded
+const fabricRects=[], covers=[];   // covers: floor blankets and quilt stacks the kid can wrap up in   // floor bedding footprints (base units): footsteps over these sound padded
 function onFabric(x,z){ for(const [cx,cz,hw,hd,r] of fabricRects){ const dx=x-cx, dz=z-cz, c=Math.cos(r), s=Math.sin(r); if(Math.abs(dx*c-dz*s)<hw && Math.abs(dx*s+dz*c)<hd) return true; } return false; }
 function blanket(x,z,w,d,rot=0,lift=0){
   if(!lift) fabricRects.push([x,z,w/2,d/2,rot]);
@@ -517,8 +521,9 @@ function blanket(x,z,w,d,rot=0,lift=0){
     p.setY(i, Math.min(1,edge*5)*(.11+.1*n)); }
   g.computeVertexNormals();
   const m=new THREE.Mesh(g,fab()); m.position.set(x,.03+lift+(lift||placingDuvet?0:bedLift(x,z)),z); m.rotation.y=rot; world.add(m); solids.push(m);
+  if(!lift && !placingDuvet) covers.push({x,z,hw:w/2,hd:d/2,rot,mesh:m,quilt:false});
 }
-function quilts(x,z,n,rot=0){ for(let i=0;i<n;i++){ const q=new THREE.Mesh(new THREE.BoxGeometry(2.2,.16,1.6),fab()); q.position.set(x+(rnd()-.5)*.15,bedLift(x,z)+.08+i*.16,z+(rnd()-.5)*.15); q.rotation.y=rot+(rnd()-.5)*.25; world.add(q); solids.push(q); } col(x-1.1,x+1.1,0,bedLift(x,z)+n*.16,z-.8,z+.8); fabricRects.push([x,z,1.1,.8,rot]); }
+function quilts(x,z,n,rot=0){ const cv={x,z,hw:1.1,hd:.8,rot,mesh:null,quilt:true}; covers.push(cv); for(let i=0;i<n;i++){ const q=new THREE.Mesh(new THREE.BoxGeometry(2.2,.16,1.6),fab()); cv.mesh=q; q.position.set(x+(rnd()-.5)*.15,bedLift(x,z)+.08+i*.16,z+(rnd()-.5)*.15); q.rotation.y=rot+(rnd()-.5)*.25; world.add(q); solids.push(q); } col(x-1.1,x+1.1,0,bedLift(x,z)+n*.16,z-.8,z+.8); fabricRects.push([x,z,1.1,.8,rot]); }
 const pillow=(x,z,w=2.4,d=1.5)=>cushion(x,z,w,.45,d);
 // lobby
 blanket(5.6,26.9,3.2,2.6,.2); blanket(13,27.6,2.6,3.4,-.3); blanket(5.2,32.4,3,2.2,.5); pillow(13.2,30.2,2.2,1.4); quilts(4.3,29.6,3,.1);
@@ -722,7 +727,7 @@ placeModel('glb-horse','흔들목마',{x:18.5,z:17.4,s:3.0,rot:Math.PI/2,color:0
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.7), new THREE.MeshBasicMaterial({map:filmTex,toneMapped:false}));
   glow.position.copy(scr); world.add(glow); filmBeam=beam; }
 // table lamps: the shade glows (triangles above the neck get a glowing material), the base stays matte
-const lampSpots=[[5.6,32.6,1.6],[35.4,9.4,1.4]];
+const lampSpots=[[5.6,32.6,1.6],[35.4,9.4,1.4]], lamps=[];
 gltf.parse(glbBytes('glb-lamp'), '', g => {
   let src=null; g.scene.traverse(o=>{ if(o.isMesh&&!src) src=o; });
   const geo=src.geometry.index?src.geometry.toNonIndexed():src.geometry.clone(), p=geo.attributes.position, nTri=p.count/3, hi=[], lo=[];
@@ -731,7 +736,7 @@ gltf.parse(glbBytes('glb-lamp'), '', g => {
   const g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.BufferAttribute(np,3)); g2.computeVertexNormals();
   g2.addGroup(0,lo.length*3,0); g2.addGroup(lo.length*3,hi.length*3,1);
   const mats=[M(0xd8c3a5,{roughness:.6}), new THREE.MeshStandardMaterial({color:0xffe8c4,emissive:0xffb35c,emissiveIntensity:1.05,roughness:1,side:THREE.DoubleSide})];
-  for(const [x,z,s] of lampSpots){ const m=new THREE.Mesh(g2,mats); m.scale.setScalar(s); m.position.set(x,bedLift(x,z),z); world.add(m); solids.push(m); colFrom(m,.8); }
+  lampSpots.forEach(([x,z,s],li)=>{ const shade=mats[1].clone(), m=new THREE.Mesh(g2,[mats[0],shade]); lamps.push({x,z,shade,light:li===0?nestLight:nookLight,base:null,on:true}); m.scale.setScalar(s); m.position.set(x,bedLift(x,z),z); world.add(m); solids.push(m); colFrom(m,.8); });
   done('탁상 램프');
 }, () => fail('탁상 램프'));
 // plush bunnies (real 35cm x4), sitting beside seats; r = facing measured from +z (the model itself faces +x)
@@ -746,11 +751,11 @@ gltf.parse(glbBytes('glb-owl'), '', g => {
   for(const [x,z,y,r,c] of owlSpots){ const p=g.scene.clone(); const mt=M(c,{roughness:1}); p.traverse(o=>{ if(o.isMesh){ o.material=mt; solids.push(o);} }); p.scale.setScalar(1.6); p.position.set(x,y||bedLift(x,z),z); p.rotation.y=r; world.add(p); if(y===0) colFrom(p,.7); }
   done('부엉이 쿠션');
 }, () => fail('부엉이 쿠션'));
-let bearMixer=null;
+let bearMixer=null, bearObj=null, bearSquish=0;
 gltf.parse(glbBytes('glb-bear'), '', g => {
   const mat=M(0xc49a74,{roughness:.95}); g.scene.traverse(o=>{ if(o.isMesh){ o.material=mat; solids.push(o);} });
   g.scene.scale.setScalar(2.6); g.scene.position.set(BEAR.x,0,BEAR.z); g.scene.rotation.y=BEAR.rot;   // original static sitting bear (65cm x4)
-  world.add(g.scene); bear.children.slice().forEach(drop); world.remove(bear); colFrom(g.scene,.85);
+  bearObj=g.scene; world.add(g.scene); bear.children.slice().forEach(drop); world.remove(bear); colFrom(g.scene,.85);
   for(const [x,z,y,r,c] of plushSpots){ const p=g.scene.clone(); const pm=M(c,{roughness:1}); p.traverse(o=>{ if(o.isMesh) o.material=pm; }); p.scale.setScalar(1.15); p.position.set(x,y||bedLift(x,z),z); p.rotation.y=r; world.add(p); }
   done('곰');
 }, () => fail('곰'));
@@ -801,9 +806,18 @@ function kidSet(k,fade=.2){ const a=kidAct[k]; if(!a||kidCur===k) return; if(kid
 // model space: front = +x, up = +y (0..1), sideways = z. Regions measured on CHAR_KID: face disc centre (y .72, z 0) r .155, eyes at y .72 z +-.10
 // ---------- crouch pose: bend at the waist and knees, head tipped up to keep looking ahead (added on top of the playing clip) ----------
 const kidBones={}; let crouchT=0, crouchDrop=0; const _q=new THREE.Quaternion(), _qp=new THREE.Quaternion(), _ax=new THREE.Vector3();
-function bendBone(b,ang){ if(!b||!ang) return;      // rotate about the model's sideways axis (z: front is +x, so -ang tips forward)
-  b.parent.getWorldQuaternion(_qp); _ax.set(0,0,1).applyQuaternion(kidBones.root.getWorldQuaternion(_q)).applyQuaternion(_qp.invert()).normalize();
+const BONE_MAP={Hip:'hip',Spine01:'sp1',Spine02:'sp2',NeckTwist01:'neck',Head:'head',L_Thigh:'lt',L_Calf:'lc',R_Thigh:'rt',R_Calf:'rc',L_Upperarm:'lu',L_Forearm:'lf',R_Upperarm:'ru',R_Forearm:'rf'};
+function bendBone(b,ang,root=kidBones.root,ax=0,ay=0,az=1){ if(!b||!ang) return;      // rotate about a model-space axis (default z = sideways: front is +x, so -ang tips forward)
+  b.parent.getWorldQuaternion(_qp); _ax.set(ax,ay,az).applyQuaternion(root.getWorldQuaternion(_q)).applyQuaternion(_qp.invert()).normalize();
   b.quaternion.premultiply(_q.setFromAxisAngle(_ax,ang)); }
+// hug: arms come up in front and wrap in, a slight lean into the bear, head tipped to one side. side: +z is the kid's left
+function poseHug(B,t){ if(!B.root||t<.01) return; B.root.updateMatrixWorld(true);
+  bendBone(B.sp1,-.12*t,B.root); bendBone(B.head,.18*t,B.root,1,0,0);
+  for(const [u,f,sg] of [[B.lu,B.lf,1],[B.ru,B.rf,-1]]){
+    bendBone(u,HUG.up*t,B.root); bendBone(u,-sg*HUG.in*t,B.root,0,1,0); B.root.updateMatrixWorld(true);
+    bendBone(f,-sg*HUG.fore*t,B.root,0,1,0); }
+}
+const HUG={up:1.25,in:.55,fore:1.1};
 function poseCrouch(t){
   if(!kidBones.root) return; crouchDrop=0; if(t<.01) return;
   kidBones.root.updateMatrixWorld(true);
@@ -853,7 +867,7 @@ gltf.parse(glbBytes('glb-kid'), '', g => {
   const mat=kidMaterial(); g.scene.traverse(o=>{ if(o.isMesh){ o.material=mat; o.frustumCulled=false; } });
   g.scene.scale.setScalar(1.72); g.scene.rotation.y=Math.PI/2;      // model faces +x, our forward is -z; ~1m tall model -> 1.7m
   avatar.remove(body, nose); avatar.add(g.scene);
-  kidBones.root=g.scene; g.scene.traverse(o=>{ if(!o.isBone) return; const m={Hip:'hip',Spine01:'sp1',Spine02:'sp2',NeckTwist01:'neck',Head:'head',L_Thigh:'lt',L_Calf:'lc',R_Thigh:'rt',R_Calf:'rc'}[o.name]; if(m) kidBones[m]=o; });
+  kidBones.root=g.scene; g.scene.traverse(o=>{ if(!o.isBone) return; const m=BONE_MAP[o.name]; if(m) kidBones[m]=o; });
   kidMixer=new THREE.AnimationMixer(g.scene);
   const clip=n=>g.animations.find(a=>a.name===n)||g.animations[0];
   const inPlace=c=>{ c.tracks=c.tracks.filter(t=>!(t.name.endsWith('.position') && /hip|root|pelvis/i.test(t.name))); return c; };   // physics moves the body, not the clip
@@ -872,7 +886,7 @@ gltf.parse(glbBytes('glb-kid'), '', g => {
 
 // ---------- player / physics ----------
 const P = {x:9*K,y:0,z:34.5*K,vy:0,yaw:0,pitch:-.12,h:1.7,crouch:false,ground:true};
-let third = true;
+const third = true;   // third person only
 const keys = {};
 function hits(x,z,y,h){
   if(x<R||x>WW-R||z<R||z>DD-R) return true;
@@ -888,24 +902,81 @@ const spots = {
   '0':[9,32.6,0], '1':[12.6,31.9,0.98], '2':[37,8.6,0], '3':[16.5,29.5,-Math.PI/2],
   '4':[23,7.6,0], '5':[39.5,26.2,Math.PI], '6':[9,10.4,0], '7':[19.5,19.5,0]
 };
-let faceYaw=0;   // avatar facing, separate from the camera yaw (P.yaw)
+let faceYaw=0, hugT=0;   // avatar facing, separate from the camera yaw (P.yaw)
 function teleport(k){ const s=spots[k]; P.x=s[0]*K; P.z=s[1]*K; P.yaw=s[2]; P.y=groundAt(P.x,P.z,30); P.vy=0; P.pitch=.06; faceYaw=P.yaw; }
 
 // ---------- sitting : cushions, sofas, armchair, chairs ----------
 let seats=null; const HIP=0.148*1.72, SINK=.2;   // SINK: how far the seat gives under the kid    // hip height of the sit clip (model units x avatar scale)
 function buildSeats(){
-  seats=cushions.map(c=>({x:c.x,z:c.z,y:c.y0+c.h,yaw:null,r:1.9}));
-  seats.push({x:23,z:3.9,y:1.2,yaw:Math.PI,r:3.4},{x:39,z:4.6,y:1.2,yaw:Math.PI,r:3.4});
-  for(const {cx,zb,dir} of chairSpots) seats.push({x:cx,z:zb+dir*1.0,y:1.8,yaw:dir>0?Math.PI:0,r:3.0});
+  seats=cushions.map(c=>({x:c.x,z:c.z,y:c.y0+c.h,yaw:null,r:1.9,what:c.y0>.5?'소파':'쿠션'}));
+  seats.push({x:23,z:3.9,y:1.2,yaw:Math.PI,r:3.4,what:'소파'},{x:39,z:4.6,y:1.2,yaw:Math.PI,r:3.4,what:'소파'});
+  for(const {cx,zb,dir} of chairSpots) seats.push({x:cx,z:zb+dir*1.0,y:1.8,yaw:dir>0?Math.PI:0,r:3.0,what:'의자'});
 }
 function nearestSeat(){ if(!seats) buildSeats(); let best=null,bd=9; const x=P.x/K,z=P.z/K;
   for(const st of seats){ const d=Math.hypot(st.x-x,st.z-z)/st.r; if(d<Math.min(bd,1) && Math.abs(st.y*K-P.y)<3){ bd=d; best=st; } } return best; }
-function sitDown(){ const st=nearestSeat(); if(!st) return;
+function sitDown(st=nearestSeat()){ if(!st) return; stopAll();
   try{ snd.puff(); }catch(e){}
   P.sit=st; P.x=st.x*K; P.z=st.z*K; if(st.yaw!==null){ faceYaw=st.yaw; P.yaw=st.yaw+Math.PI; P.pitch=-.15; }  /* camera faces the seat */ P.y=st.y*K-HIP-SINK; P.vy=0; P.crouch=false;
   kidWave=false; kidSet('sit',.3); }
-function standUp(){ const st=P.sit; if(!st) return; P.sit=null; if(st.yaw!==null) faceYaw=st.yaw; P.y=st.y*K+.02; P.vy=0;
-  kidSet('idle',.3); }
+function standUp(){ const st=P.sit; if(!st) return; P.sit=null; if(st.yaw!==null) faceYaw=st.yaw; P.y=st.cover?st.floor+.02:st.y*K+.02; P.vy=0;
+  if(st.cover){ if(st.cover.mesh) st.cover.mesh.visible=true; drape.visible=false; }
+  P.yaw=faceYaw; P.pitch=-.12; kidSet('idle',.3); }
+
+// ---------- nearby actions: hug the bear, lamps on/off, wrap up in a floor blanket (shown as buttons at the bottom; E / F / R) ----------
+const BEAR_HUG={x:9,z:30.5}, DRAPE_Y=1.03;   // BEAR_HUG: between the bear's feet, against its tummy (the bear faces +z)
+function hugBear(){ stopAll(); P.hug=true; P.x=BEAR_HUG.x*K; P.z=BEAR_HUG.z*K; P.y=Math.max(groundAt(P.x,P.z,P.y+.3), bedLift(BEAR_HUG.x,BEAR_HUG.z)*K*.45); P.vy=0; faceYaw=0; P.yaw=.75; P.pitch=-.16; P.crouch=false; kidWave=false; kidSet('idle',.3); bearSquish=1;
+  try{ snd.puff(); }catch(e){} hearts(); }
+function letGo(){ if(!P.hug) return; P.hug=false; P.yaw=faceYaw; P.pitch=-.12;
+  for(let k=0;k<12 && hits(P.x,P.z,P.y,P.h);k++) P.z+=.1*K; }   // step back out of the bear's collider
+function stopAll(){ if(P.sit) standUp(); letGo(); }
+function toggleLamp(l){ l.on=!l.on; if(l.base===null) l.base=l.light?l.light.intensity:0;
+  l.shade.emissiveIntensity=l.on?1.05:0; l.shade.color.setHex(l.on?0xffe8c4:0x8a7a66); if(l.light) l.light.intensity=l.on?l.base:l.base*.12; try{ snd.click(); }catch(e){} }
+function coverUp(c){
+  const x=P.x/K, z=P.z/K, fl=Math.max(groundAt(P.x,P.z,P.y+.05), bedLift(x,z)*K);
+  sitDown({x,z,y:(fl+SINK*.6+HIP)/K,yaw:faceYaw,r:1,cover:c,floor:fl});
+  if(c.mesh) c.mesh.visible=false; drape.material=c.mesh?c.mesh.material:FABS[0]; drape.visible=true; P.pitch=-.28; }
+function inRect(c,x,z,pad){ const dx=x-c.x, dz=z-c.z, co=Math.cos(c.rot), si=Math.sin(c.rot); return Math.abs(dx*co-dz*si)<c.hw+pad && Math.abs(dx*si+dz*co)<c.hd+pad; }
+function nearActions(){
+  const x=P.x/K, z=P.z/K, out=[];
+  if(P.sit) return [{id:'up',label:P.sit.cover?(P.sit.cover.quilt?'이불 걷기':'담요 걷기'):'일어나기',go:standUp,on:true}];
+  if(P.hug) return [{id:'let',label:'그만 안기',go:letGo,on:true}];
+  if(!P.ground) return out;
+  if(Math.hypot(x-BEAR_HUG.x,z-(BEAR_HUG.z+.8))<2.4 && P.y<1.2*K) out.push({id:'hug',label:'곰돌이 안기',go:hugBear,d:0});
+  const st=nearestSeat(); if(st) out.push({id:'sit'+st.x+','+st.z,label:st.what+'에 앉기',go:()=>sitDown(st),d:1});
+  for(const l of lamps) if(Math.hypot(x-l.x,z-l.z)<2.6) out.push({id:'lamp'+l.x+(l.on?'on':'off'),label:l.on?'조명 끄기':'조명 켜기',go:()=>toggleLamp(l),d:2});
+  for(const c of covers) if(inRect(c,x,z,c.quilt?.9:.25)){ out.push({id:'cov'+c.x+','+c.z,label:c.quilt?'이불 덮기':'담요 덮기',go:()=>coverUp(c),d:3}); break; }
+  return out.slice(0,3);
+}
+const ACT_KEYS=['E','F','R']; let actList=[], actSig='';
+const actsEl=document.getElementById('acts');
+function refreshActs(){
+  const a=nearActions(), sig=a.map(x=>x.id).join('|'); actList=a; if(sig===actSig) return; actSig=sig;
+  actsEl.replaceChildren(...a.map((it,i)=>{ const b=document.createElement('button'); b.type='button'; if(it.on) b.className='on';
+    const k=document.createElement('kbd'); k.textContent=ACT_KEYS[i]; b.append(k, it.label);
+    b.addEventListener('click',e=>{ e.preventDefault(); it.go(); b.blur(); refreshActs(); }); return b; }));
+}
+function doAct(i){ const it=actList[i]; if(it){ it.go(); refreshActs(); } }
+// the blanket wrapped around the kid's shoulders (a draped bell, open at the neck)
+const drape=(()=>{ const pts=[]; const prof=[[.16,.04],[.24,0],[.33,-.07],[.42,-.22],[.5,-.45],[.6,-.7],[.72,-.9],[.84,-1.0]];
+  for(const [r,y] of prof) pts.push(new THREE.Vector2(r,y));
+  const g=new THREE.LatheGeometry(pts,40); const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), a=Math.atan2(z,x), f=Math.min(1,-y*2.2);
+    const w=1+f*(.07*Math.sin(a*5)+.04*Math.sin(a*9+1.3)); p.setX(i,x*w); p.setZ(i,z*w*1.08); }
+  g.computeVertexNormals();
+  const m=new THREE.Mesh(g,M(0xc9a9a6,{side:THREE.DoubleSide})); m.visible=false; m.position.y=DRAPE_Y; avatar.add(m); return m; })();
+// little hearts float up from a hug
+const heartTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#ff9fa0';
+  g.beginPath(); g.moveTo(32,54); g.bezierCurveTo(4,34,10,8,32,22); g.bezierCurveTo(54,8,60,34,32,54); g.fill(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+const heartFx=[];
+function hearts(){ for(let i=0;i<4;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false,toneMapped:false}));
+  sp.position.set((BEAR_HUG.x+(i-1.5)*.45)*K,(2.0+i*.15)*K,(BEAR_HUG.z-.6)*K); sp.scale.setScalar(.01); sp.userData={t:-i*.18,vx:(i-1.5)*.08}; scene.add(sp); heartFx.push(sp); } }
+function updateFx(dt){
+  for(let i=heartFx.length-1;i>=0;i--){ const h=heartFx[i], u=h.userData; u.t+=dt; if(u.t<0) continue;
+    h.position.y+=dt*.55; h.position.x+=u.vx*dt; const k=Math.min(1,u.t*4); h.scale.setScalar(.38*k); h.material.opacity=Math.max(0,1-u.t/1.6);
+    if(u.t>1.6){ scene.remove(h); h.material.dispose(); heartFx.splice(i,1); } }
+  if(bearObj){ bearSquish=Math.max(0,bearSquish-dt*2.2); const q=Math.sin(bearSquish*Math.PI)*.06; bearObj.scale.set(2.6*(1+q),2.6*(1-q),2.6*(1+q)); }
+  if(P.hug && Math.random()<dt*.5) hearts();
+}
 
 // ---------- sound: everything synthesised with Web Audio (no files, no credits) ----------
 const snd=(()=>{
@@ -960,7 +1031,8 @@ const snd=(()=>{
       src.connect(lp).connect(g).connect(master); src.start(t,Math.random()); src.stop(t+.3);
       const o=ac.createOscillator(), og=ac.createGain(); o.frequency.setValueAtTime(70,t); o.frequency.exponentialRampToValueAtTime(42,t+.12);
       og.gain.setValueAtTime(0,t); og.gain.linearRampToValueAtTime(.18,t+.02); og.gain.exponentialRampToValueAtTime(.0001,t+.15); o.connect(og).connect(master); o.start(t); o.stop(t+.18); },
-    puff(){ noiseHit(700,.7,.6,.35,.6); },                                                       // sinking into a cushion
+    puff(){ noiseHit(700,.7,.6,.35,.6); },
+    click(){ noiseHit(2400,4,.25,.05,.03); },                                                       // sinking into a cushion
     jump(){ noiseHit(1200,.5,.25,.25,1.6); },
     land(v){ noiseHit(300,1,Math.min(1,.4+v*.06),.22,.7); },
     update(dt,moving,run){
@@ -991,7 +1063,8 @@ function makeMate(peer){
   const m={blob:blobShadow(), grp, mixer:null, acts:{}, cur:null, tx:0,ty:0,tz:0, tf:0, ta:'idle', tag:null, name:'', ready:false};
   if(kidTpl){
     const body=skClone(kidTpl.scene); const km=kidMaterial(); body.traverse(o=>{ if(o.isMesh){ o.material=km; o.frustumCulled=false; } }); m.km=km; grp.add(body); m.body=body;
-    m.mixer=new THREE.AnimationMixer(body);
+    m.mixer=new THREE.AnimationMixer(body); m.bones={root:body}; body.traverse(o=>{ if(o.isBone&&BONE_MAP[o.name]) m.bones[BONE_MAP[o.name]]=o; }); m.hugT=0;
+    m.drape=new THREE.Mesh(drape.geometry,drape.material); m.drape.position.y=DRAPE_Y; m.drape.visible=false; grp.add(m.drape);
     for(const [k,c] of Object.entries(kidTpl.clips)){ const a=m.mixer.clipAction(c); m.acts[k]=a; }
     for(const k of ['jump','wave']){ m.acts[k].setLoop(THREE.LoopOnce); m.acts[k].clampWhenFinished=true; }
     m.acts.sit.setLoop(THREE.LoopPingPong); m.acts.sit.timeScale=.5; m.acts.jump.timeScale=2.2; m.acts.wave.timeScale=1.3;
@@ -1011,7 +1084,7 @@ function applyPeers(peers){
     if(peer.sameTab || peer.kind!=='viewer') continue;
     const pr=peer.presence||{}; if(!Array.isArray(pr.p) || pr.p.length!==3 || !pr.p.every(Number.isFinite)) continue;
     seen.add(peer.peer); let m=mates.get(peer.peer); const fresh=!m; if(!m) m=makeMate(peer);
-    [m.tx,m.ty,m.tz]=pr.p; m.tf=Number.isFinite(pr.f)?pr.f:0; m.ta=typeof pr.a==='string'?pr.a:'idle';
+    [m.tx,m.ty,m.tz]=pr.p; m.tf=Number.isFinite(pr.f)?pr.f:0; m.ta=typeof pr.a==='string'?pr.a:'idle'; m.tb=Number.isInteger(pr.b)?pr.b:-1;
     if(fresh){ m.grp.position.set(m.tx,m.ty,m.tz); }
     const hue=Number.isFinite(pr.h)?pr.h:0; if(m.body && m.hue!==hue){ m.hue=hue; if(m.km) m.km.userData.onesie.value.setHSL(hue,.35,.72); else m.body.traverse(o=>{ if(o.isMesh&&o.material.color) o.material.color.setHSL(hue,.45,.72); }); }
     if(fresh || !m.name) mateName(m,peer);
@@ -1024,11 +1097,15 @@ function updateMates(dt){
     const k=Math.min(1,dt*10); m.grp.position.x+=(m.tx-m.grp.position.x)*k; m.grp.position.y+=(m.ty-m.grp.position.y)*k; m.grp.position.z+=(m.tz-m.grp.position.z)*k;
     if(m.body){ let d=m.tf-m.body.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); m.body.rotation.y+=d*k; }   // body only, so the name tag stays upright
     placeBlob(m.blob,m.grp.position.x,m.grp.position.y,m.grp.position.z,Math.max(groundAt(m.grp.position.x,m.grp.position.z,m.grp.position.y+.05),bedLift(m.grp.position.x/K,m.grp.position.z/K)*K*1.05));
-    mateAnim(m,m.ta); if(m.mixer) m.mixer.update(dt);
+    mateAnim(m,m.ta==='hug'?'idle':m.ta==='cover'?'sit':m.ta); if(m.mixer) m.mixer.update(dt);
+    if(m.bones){ m.hugT+=((m.ta==='hug'?1:0)-m.hugT)*Math.min(1,dt*7); poseHug(m.bones,m.hugT); }
+    if(m.drape){ const cv=m.ta==='cover'?covers[m.tb]:null; m.drape.visible=m.ta==='cover'; if(cv&&cv.mesh) m.drape.material=cv.mesh.material;
+      if(m.drape.visible) m.drape.rotation.y=m.body.rotation.y-Math.PI/2; }
   }
   if(!room) return;
   sendT+=dt; if(sendT<.1) return; sendT=0;
-  const msg={p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)], f:+(faceYaw+Math.PI/2).toFixed(2), a:kidCur||'idle', h:+myHue.toFixed(3)};
+  const msg={p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)], f:+(faceYaw+Math.PI/2).toFixed(2), a:P.hug?'hug':(P.sit&&P.sit.cover)?'cover':(kidCur||'idle'), h:+myHue.toFixed(3)};
+  if(P.sit&&P.sit.cover) msg.b=covers.indexOf(P.sit.cover);
   const key=JSON.stringify(msg); if(key===lastSent) return; lastSent=key; room.presence(msg).catch(()=>{});
 }
 (async()=>{
@@ -1063,29 +1140,17 @@ function updatePress(dt,moving){
 }
 // ---------- input ----------
 const start = document.getElementById('start');
-let locked=false, drag=false;
-function lock(){ try{ const r=canvas.requestPointerLock(); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
-document.getElementById('go').addEventListener('click',()=>{ start.style.display='none'; lock(); try{ snd.start(); }catch(e){} });
-canvas.addEventListener('click',()=>{ if(!locked) lock(); });
-document.addEventListener('pointerlockchange',()=>{ locked = document.pointerLockElement===canvas; });
-canvas.addEventListener('mousedown',()=>{ drag=true; });
-addEventListener('mouseup',()=>{ drag=false; });
-let lastLook=0;   // when the mouse last turned the camera; auto-follow waits a moment after it
-addEventListener('mousemove',e=>{
-  if(!locked && !drag) return; if(Math.abs(e.movementX)+Math.abs(e.movementY)>1) lastLook=performance.now();   // real turns only (browsers also send zero-length moves)
-  P.yaw -= e.movementX*.0025; P.pitch -= e.movementY*.0025;
-  P.pitch = Math.max(-1.45,Math.min(1.3,P.pitch));
-});
+// no mouse look: A / D turn the kid and the camera follows from behind; the mouse is free for the action buttons
+document.getElementById('go').addEventListener('click',()=>{ start.style.display='none'; try{ snd.start(); }catch(e){} });
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase(); keys[e.code]=true;
-  if(k==='v'){ third=!third; }
   if(k==='c'){ P.crouch=!P.crouch; }
-  if(k==='e'){ if(P.sit) standUp(); else sitDown(); }
+  if(!e.repeat && start.style.display==='none'){ const ai=['e','f','r'].indexOf(k); if(ai>=0) doAct(ai); }
   if(k==='g'){ qi=(qi+1)%QUAL.length; qAuto=false; applyQ(); }
   if(k==='m'){ try{ snd.start(); soundEl.textContent=snd.toggle()?'켜짐':'꺼짐'; }catch(e){} }
-  if(k==='q' && !P.sit && P.ground){ kidWave=true; if(kidCur==='wave') kidAct.wave.reset().play(); }
+  if(k==='q' && !P.sit && !P.hug && P.ground){ kidWave=true; if(kidCur==='wave') kidAct.wave.reset().play(); }
   if(spots[e.key]) teleport(e.key);
-  if(e.code==='Space') e.preventDefault();
+  if(e.code==='Space'||e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
@@ -1116,7 +1181,7 @@ function drawMini(){
 }
 
 // ---------- zones / HUD ----------
-const qualEl=document.getElementById('qual'), fpsEl=document.getElementById('fps'), soundEl=document.getElementById('sound'), togetherEl=document.getElementById('together'), hintEl=document.getElementById('hint'), zoneEl=document.getElementById('zone'), footEl=document.getElementById('foot'), headEl=document.getElementById('head'), tallEl=document.getElementById('tall'), viewEl=document.getElementById('view');
+const qualEl=document.getElementById('qual'), fpsEl=document.getElementById('fps'), soundEl=document.getElementById('sound'), togetherEl=document.getElementById('together'), zoneEl=document.getElementById('zone'), footEl=document.getElementById('foot'), headEl=document.getElementById('head'), tallEl=document.getElementById('tall');
 function zoneOf(x,z){
   const inR=(a,b,c,d)=>x>a&&x<b&&z>c&&z<d;
   if(Math.hypot(x-39.5,z-29.5)<5.5) return 'TOWER 담요 탑';
@@ -1134,10 +1199,9 @@ function zoneOf(x,z){
 const ray=new THREE.Raycaster(); const up=new THREE.Vector3(0,1,0); let frame=0;
 function hud(){
   zoneEl.textContent=zoneOf(P.x/K,P.z/K);
-  const st=P.sit?null:nearestSeat(); hintEl.style.display=(P.sit||st)?'block':'none'; hintEl.textContent=P.sit?'E 또는 이동 키: 일어나기':'E: 앉기';
+  refreshActs();
   footEl.textContent=P.y.toFixed(2)+'m';
   tallEl.textContent=P.h.toFixed(1)+'m'+(P.crouch?' (숙임)':'');
-  viewEl.textContent=third?'3인칭':'1인칭';
   ray.set(new THREE.Vector3(P.x,P.y+.6,P.z),up); ray.far=12;
   const hit=ray.intersectObjects(solids,false)[0];
   if(hit){ const d=hit.distance+.6; headEl.textContent=d.toFixed(2)+'m'; headEl.style.color=d<1.7?'var(--bad)':'var(--ink)'; }
@@ -1178,19 +1242,19 @@ function tick(){
   if(want>P.h && hits(P.x,P.z,P.y,1.7)) P.crouch=true; else P.h=want;
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
   const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
-  if(P.sit && (f||s||keys.Space)) standUp();
-  const sp=(keys.ShiftLeft||keys.ShiftRight?8:4)*(P.crouch?.45:1);
-  let vx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s, vz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s;
-  const n=P.sit?0:Math.hypot(vx,vz);
-  if(n>0){ const tgtYaw=Math.atan2(-vx,-vz); let d=tgtYaw-faceYaw; d=Math.atan2(Math.sin(d),Math.cos(d)); faceYaw+=d*Math.min(1,dt*12); }
+  if((P.sit||P.hug) && (f||s||keys.Space)){ stopAll(); refreshActs(); }
+  const busy=P.sit||P.hug;
+  // tank-style: A / D turn, W / S walk along the facing (backwards a little slower); the camera eases in behind the kid
+  if(!busy && s){ faceYaw-=s*dt*2.4; }
+  if(!busy){ let d=faceYaw-P.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); P.yaw+=d*Math.min(1,dt*(s?9:3.5)); P.pitch+=(-.12-P.pitch)*Math.min(1,dt*3); }
+  const sp=(keys.ShiftLeft||keys.ShiftRight?8:4)*(P.crouch?.45:1)*(f<0?.6:1);
+  let vx=-Math.sin(faceYaw)*f, vz=-Math.cos(faceYaw)*f;
+  const n=busy?0:Math.hypot(vx,vz);
   if(n>0){ vx=vx/n*sp*dt; vz=vz/n*sp*dt; }
-  if(!P.sit){
+  if(!busy){
   const ox=P.x, oz=P.z;
   if(!hits(P.x+vx,P.z,P.y,P.h)) P.x+=vx;
   if(!hits(P.x,P.z+vz,P.y,P.h)) P.z+=vz;
-  // 3rd person: while walking forward, swing the camera in behind the direction actually travelled (so corners need no mouse)
-  if(third && !P.sit && f>0 && performance.now()-lastLook>700){ const mx=P.x-ox, mz=P.z-oz;
-    if(mx*mx+mz*mz>1e-6){ let d=Math.atan2(-mx,-mz)-P.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); if(Math.abs(d)<2.2) P.yaw+=d*Math.min(1,dt*2.4); } }
   if(keys.Space && P.ground){ P.vy=6.2; P.ground=false; }
   P.vy-=20*dt; let ny=P.y+P.vy*dt; const g=Math.max(groundAt(P.x,P.z,P.y), bedLift(P.x/K,P.z/K)*K*.45);
   if(ny<=g){ ny=g; P.vy=0; P.ground=true; } else P.ground=false;
@@ -1203,10 +1267,11 @@ function tick(){
     if(moving||air) kidWave=false;
     const want = P.sit?'sit' : air?'jump' : moving?(run&&!P.crouch?'run':'walk') : kidWave?'wave' : 'idle';
     kidSet(want, want==='jump'?.08:.2);
-    kidAct.walk.timeScale = P.crouch?.6:1;
+    kidAct.walk.timeScale = (P.crouch?.6:1)*(f<0?-1:1);
     if(kidBones.hip) kidBones.hip.position.y+=crouchDrop;           // undo last frame's squat before the clip writes this frame
     kidMixer.update(dt);
-    crouchT+=((P.crouch&&!P.sit?1:0)-crouchT)*Math.min(1,dt*9); poseCrouch(crouchT); }
+    crouchT+=((P.crouch&&!P.sit?1:0)-crouchT)*Math.min(1,dt*9); poseCrouch(crouchT);
+    hugT+=((P.hug?1:0)-hugT)*Math.min(1,dt*7); poseHug(kidBones,hugT); }
   if(third){
     tgt.set(P.x,P.y+P.h*.9,P.z);
     const cp=Math.cos(P.pitch), dx=-Math.sin(P.yaw)*cp, dy=Math.sin(P.pitch), dz=-Math.cos(P.yaw)*cp;
@@ -1226,7 +1291,7 @@ function tick(){
   }
   if(++frame%6===0) hud();
   try{ snd.update(dt, n>0, keys.ShiftLeft||keys.ShiftRight); }catch(e){}
-  updateMates(dt); updatePress(dt, n>0);
+  updateMates(dt); updatePress(dt, n>0); updateFx(dt);
   filmT+=dt; if(frame%2===0 && P.x/K<17 && P.z/K<14) drawFilm(filmT);   // play only near the tent
   drawMini();
   if(QUAL[qi].bloom) composer.render(); else renderer.render(scene,camera);
