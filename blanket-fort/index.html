@@ -144,7 +144,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 {
-const K = 1.25, W = 48, D = 36, WW = W*K, DD = D*K, R = 0.3, STEP = 0.55;
+const K = 1.25, W = 48, D = 36, WW = W*K, DD = D*K;
+const KS = 1.3;   // kid size: 1.3x the original 1.7m so the fort feels closer around them (KH = standing height)
+const KH = 1.7*KS, R = 0.3*KS, STEP = 0.6;
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -865,7 +867,7 @@ function kidMaterial(onesie=0xd9c3a5){
 }
 gltf.parse(glbBytes('glb-kid'), '', g => {
   const mat=kidMaterial(); g.scene.traverse(o=>{ if(o.isMesh){ o.material=mat; o.frustumCulled=false; } });
-  g.scene.scale.setScalar(1.72); g.scene.rotation.y=Math.PI/2;      // model faces +x, our forward is -z; ~1m tall model -> 1.7m
+  g.scene.scale.setScalar(1.72*KS); g.scene.rotation.y=Math.PI/2;      // model faces +x, our forward is -z; ~1m tall model -> 1.7m
   avatar.remove(body, nose); avatar.add(g.scene);
   kidBones.root=g.scene; g.scene.traverse(o=>{ if(!o.isBone) return; const m=BONE_MAP[o.name]; if(m) kidBones[m]=o; });
   kidMixer=new THREE.AnimationMixer(g.scene);
@@ -885,7 +887,7 @@ gltf.parse(glbBytes('glb-kid'), '', g => {
 }, () => fail('캐릭터'));
 
 // ---------- player / physics ----------
-const P = {x:9*K,y:0,z:34.5*K,vy:0,yaw:0,pitch:-.12,h:1.7,crouch:false,ground:true};
+const P = {x:9*K,y:0,z:34.5*K,vy:0,yaw:0,pitch:-.08,h:KH,crouch:false,ground:true};
 const third = true;   // third person only
 const keys = {};
 function hits(x,z,y,h){
@@ -906,7 +908,7 @@ let faceYaw=0, hugT=0;   // avatar facing, separate from the camera yaw (P.yaw)
 function teleport(k){ const s=spots[k]; P.x=s[0]*K; P.z=s[1]*K; P.yaw=s[2]; P.y=groundAt(P.x,P.z,30); P.vy=0; P.pitch=.06; faceYaw=P.yaw; }
 
 // ---------- sitting : cushions, sofas, armchair, chairs ----------
-let seats=null; const HIP=0.148*1.72, SINK=.2;   // SINK: how far the seat gives under the kid    // hip height of the sit clip (model units x avatar scale)
+let seats=null; const HIP=0.148*1.72*KS, SINK=.2;   // SINK: how far the seat gives under the kid    // hip height of the sit clip (model units x avatar scale)
 function buildSeats(){
   seats=cushions.map(c=>({x:c.x,z:c.z,y:c.y0+c.h,yaw:null,r:1.9,what:c.y0>.5?'소파':'쿠션'}));
   seats.push({x:23,z:3.9,y:1.2,yaw:Math.PI,r:3.4,what:'소파'},{x:39,z:4.6,y:1.2,yaw:Math.PI,r:3.4,what:'소파'});
@@ -920,13 +922,13 @@ function sitDown(st=nearestSeat()){ if(!st) return; stopAll();
   kidWave=false; kidSet('sit',.3); }
 function standUp(){ const st=P.sit; if(!st) return; P.sit=null; if(st.yaw!==null) faceYaw=st.yaw; P.y=st.cover?st.floor+.02:st.y*K+.02; P.vy=0;
   if(st.cover){ if(st.cover.mesh) st.cover.mesh.visible=true; drape.visible=false; }
-  P.yaw=faceYaw; P.pitch=-.12; kidSet('idle',.3); }
+  P.yaw=faceYaw; P.pitch=-.08; kidSet('idle',.3); }
 
 // ---------- nearby actions: hug the bear, lamps on/off, wrap up in a floor blanket (shown as buttons at the bottom; E / F / R) ----------
 const BEAR_HUG={x:9,z:30.5}, DRAPE_Y=1.03;   // BEAR_HUG: between the bear's feet, against its tummy (the bear faces +z)
 function hugBear(){ stopAll(); P.hug=true; P.x=BEAR_HUG.x*K; P.z=BEAR_HUG.z*K; P.y=Math.max(groundAt(P.x,P.z,P.y+.3), bedLift(BEAR_HUG.x,BEAR_HUG.z)*K*.45); P.vy=0; faceYaw=0; P.yaw=.75; P.pitch=-.16; P.crouch=false; kidWave=false; kidSet('idle',.3); bearSquish=1;
   try{ snd.puff(); }catch(e){} hearts(); }
-function letGo(){ if(!P.hug) return; P.hug=false; P.yaw=faceYaw; P.pitch=-.12;
+function letGo(){ if(!P.hug) return; P.hug=false; P.yaw=faceYaw; P.pitch=-.08;
   for(let k=0;k<12 && hits(P.x,P.z,P.y,P.h);k++) P.z+=.1*K; }   // step back out of the bear's collider
 function stopAll(){ if(P.sit) standUp(); letGo(); }
 function toggleLamp(l){ l.on=!l.on; if(l.base===null) l.base=l.light?l.light.intensity:0;
@@ -963,7 +965,7 @@ const drape=(()=>{ const pts=[]; const prof=[[.16,.04],[.24,0],[.33,-.07],[.42,-
   for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), a=Math.atan2(z,x), f=Math.min(1,-y*2.2);
     const w=1+f*(.07*Math.sin(a*5)+.04*Math.sin(a*9+1.3)); p.setX(i,x*w); p.setZ(i,z*w*1.08); }
   g.computeVertexNormals();
-  const m=new THREE.Mesh(g,M(0xc9a9a6,{side:THREE.DoubleSide})); m.visible=false; m.position.y=DRAPE_Y; avatar.add(m); return m; })();
+  const m=new THREE.Mesh(g,M(0xc9a9a6,{side:THREE.DoubleSide})); m.visible=false; m.position.y=DRAPE_Y*KS; m.scale.setScalar(KS); avatar.add(m); return m; })();
 // little hearts float up from a hug
 const heartTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#ff9fa0';
   g.beginPath(); g.moveTo(32,54); g.bezierCurveTo(4,34,10,8,32,22); g.bezierCurveTo(54,8,60,34,32,54); g.fill(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
@@ -1064,7 +1066,7 @@ function makeMate(peer){
   if(kidTpl){
     const body=skClone(kidTpl.scene); const km=kidMaterial(); body.traverse(o=>{ if(o.isMesh){ o.material=km; o.frustumCulled=false; } }); m.km=km; grp.add(body); m.body=body;
     m.mixer=new THREE.AnimationMixer(body); m.bones={root:body}; body.traverse(o=>{ if(o.isBone&&BONE_MAP[o.name]) m.bones[BONE_MAP[o.name]]=o; }); m.hugT=0;
-    m.drape=new THREE.Mesh(drape.geometry,drape.material); m.drape.position.y=DRAPE_Y; m.drape.visible=false; grp.add(m.drape);
+    m.drape=new THREE.Mesh(drape.geometry,drape.material); m.drape.position.y=DRAPE_Y*KS; m.drape.scale.setScalar(KS); m.drape.visible=false; grp.add(m.drape);
     for(const [k,c] of Object.entries(kidTpl.clips)){ const a=m.mixer.clipAction(c); m.acts[k]=a; }
     for(const k of ['jump','wave']){ m.acts[k].setLoop(THREE.LoopOnce); m.acts[k].clampWhenFinished=true; }
     m.acts.sit.setLoop(THREE.LoopPingPong); m.acts.sit.timeScale=.5; m.acts.jump.timeScale=2.2; m.acts.wave.timeScale=1.3;
@@ -1204,7 +1206,7 @@ function hud(){
   tallEl.textContent=P.h.toFixed(1)+'m'+(P.crouch?' (숙임)':'');
   ray.set(new THREE.Vector3(P.x,P.y+.6,P.z),up); ray.far=12;
   const hit=ray.intersectObjects(solids,false)[0];
-  if(hit){ const d=hit.distance+.6; headEl.textContent=d.toFixed(2)+'m'; headEl.style.color=d<1.7?'var(--bad)':'var(--ink)'; }
+  if(hit){ const d=hit.distance+.6; headEl.textContent=d.toFixed(2)+'m'; headEl.style.color=d<KH?'var(--bad)':'var(--ink)'; }
   else { headEl.textContent='트임 (천장 12.5m)'; headEl.style.color='var(--ink)'; }
 }
 
@@ -1222,32 +1224,35 @@ function perfTick(raw){
 }
 function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); composer.setSize(w,h); bloom.resolution.set(w/2,h/2); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
-const clock=new THREE.Clock(); const tgt=new THREE.Vector3(), camDir=new THREE.Vector3(), camTry=new THREE.Vector3(), camRay=new THREE.Raycaster(); let camDist=3.6, filmT=0;
+const clock=new THREE.Clock(); const tgt=new THREE.Vector3(), camDir=new THREE.Vector3(0,.3,1).normalize(), camTry=new THREE.Vector3(), camRay=new THREE.Raycaster(); const CAM_FAR=3.9, CAM_TRIES=[[0,1],[0,.35],[.38,.8],[-.38,.8],[.7,.6],[-.7,.6],[0,-.15]], camAim=new THREE.Vector3(0,.3,1); let camDist=CAM_FAR, filmT=0;   // camera stays relatively closer to the bigger kid
 // free distance behind the kid along d: sheets/walls (mesh ray) and anything tall that blocks the body (table, bear, poles, chairs: their colliders)
+// camHard: true when the nearest blocker is a sheet/wall (snap in at once so we never see through it); props only ease the camera in
+let camHard=false;
 function camFree(o,d){
-  camRay.set(o,d); camRay.far=3.6; const h=camRay.intersectObjects(camBlock,false)[0]; let t=h?h.distance:3.6;
+  camRay.set(o,d); camRay.far=CAM_FAR; const h=camRay.intersectObjects(camBlock,false)[0]; let t=h?h.distance:CAM_FAR; camHard=!!h;
   for(const c of cols){ if(c.y1-c.y0<.9*K) continue;
+    if(Math.max(c.x1-c.x0,c.z1-c.z0)<.9*K) continue;   // thin legs, poles and stands: let the camera pass by them instead of jumping in
     let t0=0,t1=t,ok=true;
     for(const [oo,dd,lo,hi] of [[o.x,d.x,c.x0,c.x1],[o.y,d.y,c.y0,c.y1],[o.z,d.z,c.z0,c.z1]]){
       if(Math.abs(dd)<1e-6){ if(oo<lo||oo>hi){ ok=false; break; } continue; }
       let a=(lo-oo)/dd, b=(hi-oo)/dd; if(a>b){ const q=a; a=b; b=q; } t0=Math.max(t0,a); t1=Math.min(t1,b); if(t0>t1){ ok=false; break; } }
-    if(ok && t0>.05) t=Math.min(t,t0); }
+    if(ok && t0>.05 && t0<t){ t=t0; camHard=false; } }
   return Math.max(.35,t-.25);
 }
 function tick(){
   const raw=clock.getDelta(), dt=Math.min(raw,.05); perfTick(raw);
   if(bearMixer) bearMixer.update(dt);
   // crouch / stand
-  const want = P.crouch ? .9 : 1.7;
-  if(want>P.h && hits(P.x,P.z,P.y,1.7)) P.crouch=true; else P.h=want;
+  const want = P.crouch ? .9*KS : KH;
+  if(want>P.h && hits(P.x,P.z,P.y,KH)) P.crouch=true; else P.h=want;
   const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
   const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   if((P.sit||P.hug) && (f||s||keys.Space)){ stopAll(); refreshActs(); }
   const busy=P.sit||P.hug;
   // tank-style: A / D turn, W / S walk along the facing (backwards a little slower); the camera eases in behind the kid
   if(!busy && s){ faceYaw-=s*dt*2.4; }
-  if(!busy){ let d=faceYaw-P.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); P.yaw+=d*Math.min(1,dt*(s?9:3.5)); P.pitch+=(-.12-P.pitch)*Math.min(1,dt*3); }
-  const sp=(keys.ShiftLeft||keys.ShiftRight?8:4)*(P.crouch?.45:1)*(f<0?.6:1);
+  if(!busy){ let d=faceYaw-P.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); P.yaw+=d*Math.min(1,dt*(s?9:3.5)); P.pitch+=(-.08-P.pitch)*Math.min(1,dt*3); }
+  const sp=(keys.ShiftLeft||keys.ShiftRight?8:4)*Math.sqrt(KS)*(P.crouch?.45:1)*(f<0?.6:1);   // longer legs: a bit faster, slower steps
   let vx=-Math.sin(faceYaw)*f, vz=-Math.cos(faceYaw)*f;
   const n=busy?0:Math.hypot(vx,vz);
   if(n>0){ vx=vx/n*sp*dt; vz=vz/n*sp*dt; }
@@ -1255,34 +1260,39 @@ function tick(){
   const ox=P.x, oz=P.z;
   if(!hits(P.x+vx,P.z,P.y,P.h)) P.x+=vx;
   if(!hits(P.x,P.z+vz,P.y,P.h)) P.z+=vz;
-  if(keys.Space && P.ground){ P.vy=6.2; P.ground=false; }
+  if(keys.Space && P.ground){ P.vy=6.2*Math.sqrt(KS); P.ground=false; }
   P.vy-=20*dt; let ny=P.y+P.vy*dt; const g=Math.max(groundAt(P.x,P.z,P.y), bedLift(P.x/K,P.z/K)*K*.45);
   if(ny<=g){ ny=g; P.vy=0; P.ground=true; } else P.ground=false;
   P.y=ny; }
   // avatar + camera
-  placeBlob(kidBlob,P.x,P.y,P.z,P.sit?P.y+SINK*.5:Math.max(groundAt(P.x,P.z,P.y+.05), bedLift(P.x/K,P.z/K)*K*1.05),P.sit?1.9:1.7); kidBlob.visible=third;
-  avatar.position.set(P.x,P.y,P.z); avatar.rotation.y=faceYaw; avatar.scale.y=kidMixer?1:P.h/1.7;   // the rigged kid bends instead of squashing avatar.visible=third;
+  placeBlob(kidBlob,P.x,P.y,P.z,P.sit?P.y+SINK*.5:Math.max(groundAt(P.x,P.z,P.y+.05), bedLift(P.x/K,P.z/K)*K*1.05),(P.sit?1.9:1.7)*KS); kidBlob.visible=third;
+  avatar.position.set(P.x,P.y,P.z); avatar.rotation.y=faceYaw; avatar.scale.y=kidMixer?1:P.h/KH;   // the rigged kid bends instead of squashing avatar.visible=third;
   if(kidMixer){ const moving=n>0; const run=keys.ShiftLeft||keys.ShiftRight;
     kidAir = P.ground ? 0 : kidAir+dt; const air = !P.sit && (kidAir>.15 || P.vy>1);   // ignore tiny drops off steps
     if(moving||air) kidWave=false;
     const want = P.sit?'sit' : air?'jump' : moving?(run&&!P.crouch?'run':'walk') : kidWave?'wave' : 'idle';
     kidSet(want, want==='jump'?.08:.2);
-    kidAct.walk.timeScale = (P.crouch?.6:1)*(f<0?-1:1);
+    kidAct.walk.timeScale = (P.crouch?.6:1)*(f<0?-1:1)/Math.sqrt(KS); if(kidAct.run) kidAct.run.timeScale=1/Math.sqrt(KS);
     if(kidBones.hip) kidBones.hip.position.y+=crouchDrop;           // undo last frame's squat before the clip writes this frame
     kidMixer.update(dt);
     crouchT+=((P.crouch&&!P.sit?1:0)-crouchT)*Math.min(1,dt*9); poseCrouch(crouchT);
     hugT+=((P.hug?1:0)-hugT)*Math.min(1,dt*7); poseHug(kidBones,hugT); }
   if(third){
-    tgt.set(P.x,P.y+P.h*.9,P.z);
+    tgt.set(P.x,P.y+P.h*.8,P.z);
     const cp=Math.cos(P.pitch), dx=-Math.sin(P.yaw)*cp, dy=Math.sin(P.pitch), dz=-Math.cos(P.yaw)*cp;
     const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
     // pull the camera in front of any sheet / wall between it and the character
     // if a sagging ceiling, table or pole is in the way, first try sliding the camera lower before pulling it in close
-    let cd=-1;
-    for(const sY of [1,.35,-.15]){
-      camTry.set(-dx,(-dy+.25/3.6)*sY,-dz).normalize(); const free=camFree(tgt,camTry);
-      if(free>cd){ cd=free; camDir.copy(camTry); } if(free>=2.4) break; }
-    camDist+= (cd<camDist?1:Math.min(1,dt*4))*(cd-camDist);   // snap in fast, ease back out
+    // look for a clear spot behind the kid: straight back, lower, then over either shoulder; only if all are blocked does the camera pull in
+    let best=-1;
+    for(const [sw,sY] of CAM_TRIES){
+      const yy=P.yaw+sw, ex=-Math.sin(yy)*cp, ez=-Math.cos(yy)*cp;
+      camTry.set(-ex,(-dy+.25/CAM_FAR)*sY,-ez).normalize(); const free=camFree(tgt,camTry);
+      if(free>best){ best=free; camAim.copy(camTry); } if(free>=2.6) break; }
+    camDir.lerp(camAim,Math.min(1,dt*5)).normalize();            // swing over smoothly instead of jumping sideways
+    const cd=camFree(tgt,camDir), hard=camHard;
+    // walls and sheets: snap in at once (never see through them); furniture: glide in; then ease back out slowly
+    camDist+= (cd<camDist?(hard?1:Math.min(1,dt*7)):Math.min(1,dt*2.5))*(cd-camDist);
     camera.position.set(cl(tgt.x+camDir.x*camDist,.4,WW-.4), cl(tgt.y+camDir.y*camDist,.25,10*K-.4), cl(tgt.z+camDir.z*camDist,.4,DD-.4));
     camera.lookAt(tgt);
   } else {
